@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact List</title>
+    <style>
+        body {
+            font-family: 'Times New Roman', serif;
+            background-color: rgb(250, 250, 250);
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #000000;
+            margin-bottom: 30px;
+        }
+
+        .contacts-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .contact-card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.3s ease;
+            gap: 8px;
+        }
+
+        .contact-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .initials-container {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3498db, #2c3e50);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .name {
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 1rem;
+        }
+
+        .name-highlight {
+            background-color: #ffeaa7;
+            color: #2d3436;
+            padding: 3px 5px;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .phone {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+
+        .contact-card:nth-child(3n+1) .initials-container {
+            background: linear-gradient(135deg, #3498db, #2c3e50);
+        }
+
+        .contact-card:nth-child(3n+2) .initials-container {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+        .contact-card:nth-child(3n+3) .initials-container {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+        }
+
+        .add-btn {
+            padding: 10px 16px;
+            font-size: 14px;
+            border: none;
+            background-color: #3498db;
+            color: black;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 0 auto;
+            display: block;
+        }
+
+        .add-btn:hover {
+            background-color: #2980b9;
+        }
+
+
+
+        @media (max-width: 768px) {
+            .contacts-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .contacts-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Contacts</h1>
+        <button class="add-btn" id="contact-btn" onclick="toggleForm()">Add Contact</button>
+    </header>
+
+    <main>
+        <div id= "contacts-container" class="contacts-container"></div>
+        <div id="contact-form" style="display: none; 
+         margin: 20px auto; 
+         max-width: 400px; 
+         background: #fff; 
+         padding: 20px; 
+         border-radius: 8px; 
+         box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+
+            <h2 style="text-align: center;">Add New Contact</h2>
+            <form id="addContactForm">
+                <input type="text" id="fullName" placeholder="Full Name (e.g. Ali Ahmed)" required
+                    style="width: 84%; margin-bottom: 10px; padding: 10px;" />
+                <input type="text" id="phone" placeholder="Phone Number" required
+                    style="width: 80%; margin-bottom: 10px; padding: 10px;" />
+                <input type="text" id="initials" placeholder="Initials (optional)" maxlength="2"
+                    style="width: 80%; margin-bottom: 10px; padding: 10px;" />
+                <button type="submit"
+                    style="width: 50%; padding: 10px; background-color: #3498db; color: white; border: none; border-radius: 5px;">Save</button>
+            </form>
+        </div>
+    </main>
+
+    <script>
+
+        const contacts = [
+            { id: 1, firstName: 'Ali', lastName: 'Ahmad', phone: '123-456-0000' },
+            { id: 2, firstName: 'Javad', lastName: 'Ch', phone: '234-000-8000' },
+            { id: 3, firstName: 'Riya', lastName: 'Ali', phone: '000-008-1000' },
+            { id: 4, firstName: 'Ehsan', lastName: 'Haris', phone: '412-129-2301' },
+            { id: 5, firstName: 'Maya', lastName: 'Anees', phone: '321-876-1002' },
+            { id: 6, firstName: 'Sarah', lastName: 'Mubashir', phone: '656-241-2025' },
+            { id: 7, firstName: 'Danial', lastName: 'Sheikh', phone: '579-452-3423' },
+            { id: 8, firstName: 'Amjad', lastName: 'Wajih', phone: '650-167-3467' },
+            { id: 9, firstName: 'Khadija', lastName: 'Yaseen', phone: '210-543-9876' }
+        ];
+
+
+        function getInitials(firstName, lastName) {
+            return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
+        }
+
+
+        function createContactCard(contact) {
+            const card = document.createElement('div');
+            card.className = 'contact-card';
+
+            const initials = document.createElement('div');
+            initials.className = 'initials-container';
+            initials.textContent = getInitials(contact.firstName, contact.lastName);
+
+            const contactInfo = document.createElement('div');
+            contactInfo.className = 'contact-info';
+
+            const name = document.createElement('div');
+            name.className = 'name clickable-name';
+            name.textContent = `${contact.firstName} ${contact.lastName}`;
+
+            const phone = document.createElement('div');
+            phone.className = 'phone';
+            phone.textContent = contact.phone;
+
+            contactInfo.appendChild(name);
+            contactInfo.appendChild(phone);
+
+            card.appendChild(initials);
+            card.appendChild(contactInfo);
+
+            return card;
+        }
+
+       
+
+
+        document.addEventListener('DOMContentLoaded', renderContacts);
+       
+
+        // function for Getting contacts from localStorage
+        function getStoredContacts() {
+            const stored = JSON.parse(localStorage.getItem('customContacts')) || [];
+            return [...contacts, ...stored];
+        }
+
+        // to Save new contact
+        document.getElementById('addContactForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const fullName = document.getElementById('fullName').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const initials = document.getElementById('initials').value.trim().toUpperCase();
+
+            const [firstName, ...rest] = fullName.split(' ');
+            const lastName = rest.join(' ') || '';
+
+            const newContact = { firstName, lastName, phone };
+            if (initials) newContact.initials = initials;
+
+            const stored = JSON.parse(localStorage.getItem('customContacts')) || [];
+            stored.push(newContact);
+            localStorage.setItem('customContacts', JSON.stringify(stored));
+
+            document.getElementById('addContactForm').reset();
+            document.getElementById('contact-form').style.display = 'none';
+            document.getElementById('contacts-container').style.display = 'grid';
+            renderContacts();
+        });
+
+        // fun to Modify the renderContacts to add/include the stored contacts
+        function renderContacts() {
+            const container = document.getElementById('contacts-container');
+            container.innerHTML = '';
+
+            const allContacts = getStoredContacts();
+
+            allContacts.forEach(contact => {
+                const card = createContactCard(contact);
+                container.appendChild(card);
+            });
+
+            const names = document.querySelectorAll('.clickable-name');
+            names.forEach(name => {
+                name.addEventListener('click', function () {
+                    this.classList.toggle('name-highlight');
+                });
+            });
+        }
+         function toggleForm() {
+      const form = document.getElementById("contact-form");
+      const contactList=document.getElementById("contacts-container");
+      const button = document.getElementById("contact-btn");
+        contactList.style.display = "none";
+        form.style.display = "block";
+        button.style.display ="none";
+    }
+
+    </script>
+</body>
+
+</html>
